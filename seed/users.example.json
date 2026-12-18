@@ -1,0 +1,22 @@
+{
+  "_comment": "Copia questo file in users.local.json (ignorato da git) e metti le password vere.",
+  "users": [
+    { "id": "luca", "name": "Luca", "username": "admin", "password": "CAMBIAMI", "giftTo": "ilaria" },
+    { "id": "francesca", "name": "Francesca", "username": "fra", "password": "CAMBIAMI", "giftTo": "rosa" },
+    { "id": "daniela", "name": "Daniela", "username": "Dany", "password": "CAMBIAMI", "giftTo": "enrico" },
+    { "id": "ilaria", "name": "Ilaria", "username": "Ilaria", "password": "CAMBIAMI", "giftTo": "francesca" },
+    { "id": "rosa", "name": "Rosa", "username": "Rosa", "password": "CAMBIAMI", "giftTo": "daniela" },
+    { "id": "antonio", "name": "Antonio", "username": "Tony", "password": "CAMBIAMI", "giftTo": "luca" },
+    { "id": "enrico", "name": "Enrico", "username": "Enrico", "password": "CAMBIAMI", "giftTo": "antonio" },
+    { "id": "sorteggio", "name": "Sorteggio", "username": "sorteggio", "password": "CAMBIAMI", "draw": true }
+  ],
+  "mockWishes": {
+    "luca": ["Tastiera meccanica", "Libro di fantascienza", "Tazza termica"],
+    "francesca": ["Candela profumata", "Plaid morbido", "Agenda 2027"],
+    "daniela": ["Peluche squalo", "Kit acquerelli", "Calzini natalizi"],
+    "ilaria": ["Piantina grassa", "Borraccia", "Guida dei sentieri di montagna"],
+    "rosa": ["Sciarpa di lana", "Set di tè", "Cornice digitale"],
+    "antonio": ["Bottiglia di vino rosso", "Cappello invernale", "Cacciavite multiuso"],
+    "enrico": ["Palline da golf", "Guanti da golf", "Binocolo per birdwatching"]
+  }
+}

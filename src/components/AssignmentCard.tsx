@@ -11,17 +11,13 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import CardGiftcardIcon from '@mui/icons-material/CardGiftcard';
 import LogoutIcon from '@mui/icons-material/Logout';
 import QuestionMarkIcon from '@mui/icons-material/QuestionMark';
-import type { Participant } from '../data/participants';
-import type { Wish } from '../data/wishlists';
+import type { Person } from '../api';
+import { photos } from '../data/participants';
 import { WishlistDialog } from './WishlistDialog';
 
 interface Props {
-  giver: Participant;
-  receiver: Participant;
-  giverWishes: Wish[];
-  receiverWishes: Wish[];
-  onAddWish: (text: string) => void;
-  onRemoveWish: (wishId: string) => void;
+  giver: Person;
+  receiver: Person;
   onLogout: () => void;
 }
 
@@ -34,7 +30,7 @@ function PhotoButton({
   color,
   onClick,
 }: {
-  person: Participant;
+  person: Person;
   label: string;
   hint: string;
   color: 'primary' | 'secondary';
@@ -52,7 +48,7 @@ function PhotoButton({
         }}
       >
         <Avatar
-          src={person.photo}
+          src={photos[person.id]}
           alt=""
           sx={{ width: PHOTO, height: PHOTO, border: 5, borderColor: `${color}.main`, boxShadow: 4 }}
         />
@@ -64,15 +60,7 @@ function PhotoButton({
   );
 }
 
-export function AssignmentCard({
-  giver,
-  receiver,
-  giverWishes,
-  receiverWishes,
-  onAddWish,
-  onRemoveWish,
-  onLogout,
-}: Props) {
+export function AssignmentCard({ giver, receiver, onLogout }: Props) {
   const [revealed, setRevealed] = useState(false);
   const [openList, setOpenList] = useState<'mine' | 'theirs' | null>(null);
 
@@ -146,16 +134,12 @@ export function AssignmentCard({
       <WishlistDialog
         open={openList === 'mine'}
         owner={giver}
-        wishes={giverWishes}
         editable
-        onAdd={onAddWish}
-        onRemove={onRemoveWish}
         onClose={() => setOpenList(null)}
       />
       <WishlistDialog
         open={openList === 'theirs'}
         owner={receiver}
-        wishes={receiverWishes}
         editable={false}
         onClose={() => setOpenList(null)}
       />

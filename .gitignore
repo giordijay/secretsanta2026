@@ -41,3 +41,11 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Seed con password vere e SQL generato
+seed/*.local.json
+seed/*.local.sql
+
+# Stato locale di wrangler (D1 locale)
+.wrangler/
+.dev.vars

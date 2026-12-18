@@ -5,9 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview",
-    "test": "vitest run"
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.worker.json && vite build",
+    "preview": "npm run build && vite preview",
+    "deploy": "npm run build && wrangler deploy",
+    "test": "vitest run",
+    "test:api": "node scripts/smoke-api.mjs",
+    "db:migrate:local": "wrangler d1 migrations apply xmas2026 --local",
+    "db:migrate:remote": "wrangler d1 migrations apply xmas2026 --remote",
+    "seed:local": "node scripts/seed.mjs && wrangler d1 execute xmas2026 --local --file seed/seed.local.sql",
+    "seed:remote": "node scripts/seed.mjs && wrangler d1 execute xmas2026 --remote --file seed/seed.local.sql"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -18,6 +24,8 @@
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.70.2",
+    "@cloudflare/workers-types": "^5.20261125.1",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.0",
     "@testing-library/react": "^16.3.0",
@@ -28,6 +36,7 @@
     "jsdom": "^26.1.0",
     "typescript": "^5.8.0",
     "vite": "^7.0.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.168.0"
   }
 }

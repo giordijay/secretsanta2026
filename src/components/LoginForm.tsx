@@ -11,28 +11,35 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
-import { login } from '../auth';
-import type { Participant } from '../data/participants';
+import { login, type Session } from '../api';
 
 interface Props {
-  onLogin: (user: Participant) => void;
+  onLogin: (session: Session) => void;
 }
 
 export function LoginForm({ onLogin }: Props) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    const user = login(username, password);
-    if (user) {
-      onLogin(user);
-    } else {
-      setError(true);
+    if (submitting) return;
+    setSubmitting(true);
+    try {
+      const session = await login(username, password);
+      if (session) {
+        onLogin(session);
+        return;
+      }
+      setError('Username o password non corretti');
       setPassword('');
+    } catch (err) {
+      setError((err as Error).message);
     }
+    setSubmitting(false);
   }
 
   return (
@@ -52,14 +59,14 @@ export function LoginForm({ onLogin }: Props) {
               </Typography>
             </Box>
 
-            {error && <Alert severity="error">Username o password non corretti</Alert>}
+            {error && <Alert severity="error">{error}</Alert>}
 
             <TextField
               label="Username"
               value={username}
               onChange={(e) => {
                 setUsername(e.target.value);
-                setError(false);
+                setError(null);
               }}
               autoComplete="username"
               autoCapitalize="none"
@@ -72,7 +79,7 @@ export function LoginForm({ onLogin }: Props) {
               value={password}
               onChange={(e) => {
                 setPassword(e.target.value);
-                setError(false);
+                setError(null);
               }}
               autoComplete="current-password"
               fullWidth
@@ -96,7 +103,7 @@ export function LoginForm({ onLogin }: Props) {
               type="submit"
               variant="contained"
               size="large"
-              disabled={!username.trim() || !password}
+              disabled={!username.trim() || !password || submitting}
             >
               Entra
             </Button>

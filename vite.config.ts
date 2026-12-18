@@ -1,14 +1,8 @@
-/// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { cloudflare } from '@cloudflare/vite-plugin';
 
+// `npm run dev` avvia la SPA e il Worker (worker/index.ts) con il D1 locale di .wrangler/
 export default defineConfig({
-  plugins: [react()],
-  // Percorsi relativi: il build funziona anche se pubblicato in una sottocartella (es. GitHub Pages)
-  base: './',
-  test: {
-    globals: true,
-    environment: 'jsdom',
-    setupFiles: './src/setupTests.ts',
-  },
+  plugins: [react(), cloudflare()],
 });

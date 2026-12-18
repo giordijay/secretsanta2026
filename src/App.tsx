@@ -1,34 +1,39 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import CircularProgress from '@mui/material/CircularProgress';
 import Container from '@mui/material/Container';
 import { AssignmentCard } from './components/AssignmentCard';
+import { DrawPage } from './components/DrawPage';
 import { LoginForm } from './components/LoginForm';
 import { Snow } from './components/Snow';
-import { clearSession, loadSession, saveSession } from './auth';
-import { byId, type Participant, type ParticipantId } from './data/participants';
-import { createMockWishlists, newWishId, type Wishlists } from './data/wishlists';
+import { getSession, logout, type Person, type Session } from './api';
+
+type State =
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'anonymous' }
+  | { status: 'loggedIn'; session: Session };
 
 export default function App() {
-  const [user, setUser] = useState<Participant | null>(loadSession);
-  // Nessun database: le liste vivono solo in memoria e si azzerano ricaricando la pagina.
-  const [wishlists, setWishlists] = useState<Wishlists>(createMockWishlists);
+  const [state, setState] = useState<State>({ status: 'loading' });
 
-  function addWish(owner: ParticipantId, text: string) {
-    setWishlists((prev) => ({ ...prev, [owner]: [...prev[owner], { id: newWishId(), text }] }));
-  }
+  const loadSession = useCallback(() => {
+    setState({ status: 'loading' });
+    getSession()
+      .then((session) => setState(session ? { status: 'loggedIn', session } : { status: 'anonymous' }))
+      .catch((e: Error) => setState({ status: 'error', message: e.message }));
+  }, []);
 
-  function removeWish(owner: ParticipantId, wishId: string) {
-    setWishlists((prev) => ({ ...prev, [owner]: prev[owner].filter((w) => w.id !== wishId) }));
-  }
+  useEffect(loadSession, [loadSession]);
 
-  function handleLogin(u: Participant) {
-    saveSession(u);
-    setUser(u);
-  }
-
-  function handleLogout() {
-    clearSession();
-    setUser(null);
+  async function handleLogout() {
+    try {
+      await logout();
+    } finally {
+      setState({ status: 'anonymous' });
+    }
   }
 
   return (
@@ -45,19 +50,36 @@ export default function App() {
     >
       <Snow />
       <Container maxWidth="xs" sx={{ position: 'relative', zIndex: 1 }}>
-        {user ? (
+        {state.status === 'loading' && (
+          <Box display="flex" justifyContent="center">
+            <CircularProgress sx={{ color: 'common.white' }} aria-label="Caricamento" />
+          </Box>
+        )}
+        {state.status === 'error' && (
+          <Alert
+            severity="error"
+            action={
+              <Button color="inherit" size="small" onClick={loadSession}>
+                Riprova
+              </Button>
+            }
+          >
+            {state.message}
+          </Alert>
+        )}
+        {state.status === 'anonymous' && (
+          <LoginForm onLogin={(session) => setState({ status: 'loggedIn', session })} />
+        )}
+        {state.status === 'loggedIn' && !state.session.receiver && (
+          <DrawPage key={state.session.me.id} onLogout={handleLogout} />
+        )}
+        {state.status === 'loggedIn' && state.session.receiver && (
           <AssignmentCard
-            key={user.id}
-            giver={user}
-            receiver={byId[user.giftTo]}
-            giverWishes={wishlists[user.id]}
-            receiverWishes={wishlists[user.giftTo]}
-            onAddWish={(text) => addWish(user.id, text)}
-            onRemoveWish={(wishId) => removeWish(user.id, wishId)}
+            key={state.session.me.id}
+            giver={state.session.me as Person}
+            receiver={state.session.receiver}
             onLogout={handleLogout}
           />
-        ) : (
-          <LoginForm onLogin={handleLogin} />
         )}
       </Container>
     </Box>

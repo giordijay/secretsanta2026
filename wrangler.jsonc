@@ -1,0 +1,26 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "xmas2026",
+	"main": "worker/index.ts",
+	"compatibility_date": "2026-11-20",
+	"observability": {
+		"enabled": true
+	},
+	"assets": {
+		// SPA: le rotte sconosciute tornano a index.html; /api/* va sempre al Worker
+		"not_found_handling": "single-page-application",
+		"run_worker_first": [
+			"/api/*"
+		]
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "xmas2026",
+			// id del database online (creato con `npx wrangler d1 create xmas2026`).
+			// In locale non viene usato: il D1 locale è un file SQLite in .wrangler/
+			"database_id": "749d85b6-9092-4afd-b6be-f08d497518ad",
+			"migrations_dir": "migrations"
+		}
+	]
+}
